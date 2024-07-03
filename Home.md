@@ -1,8 +1,8 @@
 # gdb调试
-make CPUS=1 qemu-gdb
-new Terminal：gdb-multiarch kernel/kernel
-set architecture riscv:rv64
-target remote localhost:26000
+* make CPUS=1 qemu-gdb
+* new Terminal：gdb-multiarch kernel/kernel
+* set architecture riscv:rv64
+* target remote localhost:26000
 # 第二章
 ## 2.5进程概述
 * xv6的隔离单位是进程，进程抽象防止一个进程破坏或访问另一个进程的内存、cpu、文件描述符等，同时也起到保护内核的作用。
