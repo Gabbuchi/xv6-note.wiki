@@ -23,3 +23,10 @@
 * kinit: main函数调用kinit，kinit调用freerange(end,PHYSTOP)，freerange内for循环调用kfree，kfree会释放一个物理内存块（也就是将从起始地址位置开始的4kb内存每个字节全部置为1，由memset实现），memset释放完后kfree会将这块内存r插入到kmem.freelist的头部，然后将空闲链表的头部设置为r（也就是头插法）。
 * kalloc 用于从自由列表freelist中分配一个物理内存块（4kb）,首先上锁，然后run *r = kmem.freelist，如果freelist不为空，那么将freelist指向下一个空闲块（也就是当前空闲块已经被分配出去了）kmem.freelist = r->next; 
 * kmem是一个匿名结构体类型的全局变量，里面有锁和freelist，只有这一个这个类型的变量，kmem这个对象用于内存的管理
+## vm.c
+* void kvminit()用于创建内核页表的直接映射，先kernel_pagetable = (pagetable_t) kalloc()从freelist中分配4kb给内核页表，然后memset(kernel_pagetable,0,PGSIZE)初始化内核页表地址(清理垃圾值),然后用kvmmap将寄存器等虚拟的内存地址映射到物理地址并设置其权限
+* void kvminithart()用于为当前硬件线程(hardware thread)初始化页表，具体操作为将内核页表的物理地址写入satp寄存器中，然后刷新TLB，例如又四个硬件线程(或者有四个cpu，那么每个cpu都有一个satp寄存器，在调用此函数时这四个satp寄存器中都将存入内核页表的物理地址)
+* pte_t* walk(pagetable_t pagetable, uint64 va, int alloc)，核心函数，用于多级页表寻址，具体就是实现3.1的部分功能，最后返回的是在第三张表中根据虚拟地址va找到的PTE，如果alloc为1，则代表要根据虚拟地址创建出所需的页表页（具体去读源码第82行）
+* uint64 walkaddr(pagetable_t pagetable, uint64 va),用于将虚拟地址转换成物理地址，根据给定的页表和虚拟地址先调用walk找到最后一级的PTE然后用宏PTE2PA(*pte)得到并返回实际的物理地址
+* uint64 kvmpa(uint64 va)也是用于将虚拟地址转换成物理地址，只不过他只负责转换内核的虚拟地址，因为kernel_pagetable是全局变量，所以传参时不需要传他
+* int mappages(pagetable_t pagetable, uint64 va, uint64 size, uint64 pa, int perm)主要用于
