@@ -30,3 +30,7 @@
 * uint64 walkaddr(pagetable_t pagetable, uint64 va),用于将虚拟地址转换成物理地址，根据给定的页表和虚拟地址先调用walk找到最后一级的PTE然后用宏PTE2PA(*pte)得到并返回实际的物理地址
 * uint64 kvmpa(uint64 va)也是用于将虚拟地址转换成物理地址，只不过他只负责转换内核的虚拟地址，因为kernel_pagetable是全局变量，所以传参时不需要传他
 * int mappages(pagetable_t pagetable, uint64 va, uint64 size, uint64 pa, int perm)主要用于
+
+## 懒分配
+* 当一个进程请求分配内存的时候，
+![2024-01-23 03-48-27 的屏幕截图](https://github.com/user-attachments/assets/d68ff8b3-1ea6-4522-aec2-46a8db0e626c)
